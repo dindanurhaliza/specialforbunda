@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<title>Untuk Bunda 💌</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<style>
+:root{--bg:#fff3f2;--card:#fff;--ink:#3a2a2e;--muted:#7a6469;--accent:#d6456b;--soft:#fde3e9;--line:#f3d6dc;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root{--bg:#1d1417;--card:#2a1d21;--ink:#f6e8ea;--muted:#c2a9ae;--accent:#ff7a9c;--soft:#43262e;--line:#4a2f37;color-scheme:dark}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:Georgia,"Times New Roman",serif;line-height:1.7;min-height:100vh}
+.wrap{max-width:520px;margin:0 auto;padding:0 18px 90px}
+button{font:700 16px system-ui,sans-serif;border:0;border-radius:99px;padding:13px 24px;background:var(--accent);color:#fff;cursor:pointer}
+button.alt{background:var(--soft);color:var(--accent)}
+button:disabled{opacity:.4}
+#intro{min-height:85vh;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:14px}
+#intro .env{font-size:96px;animation:bob 2.4s ease-in-out infinite}
+@keyframes bob{50%{transform:translateY(-10px)}}
+#intro h1{margin:0;font-size:28px}
+#intro p{margin:0;color:var(--muted);font-family:system-ui,sans-serif}
+#viewer{display:none;padding-top:22px}
+.dots{display:flex;justify-content:center;gap:7px;margin-bottom:16px}
+.dots i{width:8px;height:8px;border-radius:99px;background:var(--line)}
+.dots i.on{background:var(--accent);width:22px}
+.sheet{background:var(--card);border:1px solid var(--line);border-radius:22px;padding:26px 22px;box-shadow:0 8px 30px rgba(214,69,107,.12);animation:fade .6s ease}
+@keyframes fade{from{opacity:0;transform:translateX(18px)}}
+.sheet h2{margin:0 0 12px;font-size:23px;color:var(--accent)}
+.txt{white-space:pre-wrap;font-size:17px}
+.sign{margin-top:16px;text-align:right;font-style:italic;color:var(--accent)}
+img.pic,video{width:100%;border-radius:16px;margin-top:16px;display:block;background:#000}
+img.pic{background:none}
+.aud{margin:0 0 14px;padding:12px;border-radius:14px;background:var(--soft);font:14px system-ui,sans-serif;color:var(--accent)}
+.aud audio{width:100%;margin-top:6px;display:block}
+.empty{text-align:center;color:var(--muted);font-family:system-ui,sans-serif;padding:30px 0}
+.nav{position:fixed;left:0;right:0;bottom:0;display:none;justify-content:center;gap:10px;padding:12px 16px calc(12px + env(safe-area-inset-bottom,0px));background:linear-gradient(transparent,var(--bg) 40%)}
+.nav button{min-width:130px}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div id="err" style="display:none;background:#fde3e9;color:#a01c42;padding:12px;border-radius:12px;font:14px system-ui,sans-serif;margin-top:12px"></div>
+  <section id="intro">
+    <div class="env">💌</div>
+    <h1 id="iTo"></h1>
+    <p id="iSub"></p>
+    <button id="open">Ketuk untuk membuka</button>
+  </section>
+  <section id="viewer"><div class="dots" id="dots"></div><div id="card"></div></section>
+</div>
+<div class="nav" id="nav"><button class="alt" id="prev">← Kembali</button><button id="next">Lanjut →</button></div>
+<script>
+// ====== EDIT FILE INI SAJA untuk mengganti isi kartu ======
+// Foto, suara, dan video ditaruh di folder "media" lalu tulis nama filenya di sini.
+// Kosongkan dengan "" kalau tidak dipakai. Huruf besar/kecil nama file harus sama persis.
+var DATA = {
+  to: "Bunda",
+  from: "Anakmu",
+  coverTitle: "",       // judul di sampul. Kosong = otomatis "Untuk Bunda 💗". Contoh: "Happy Mother's Day, Ma 💗"
+  coverSub: "",         // tulisan kecil di bawah judul. Kosong = "Ada sesuatu spesial untukmu"
+  videoTitle: "Satu lagi untuk Bunda 🎬",
+  video: "",            // contoh: "media/video.mp4"
+  pages: [
+    {
+      title: "Terima kasih, Bunda",
+      text: "Bunda tersayang,\n\nSelamat Hari Ibu. Terima kasih untuk setiap doa yang diam-diam Bunda bisikkan, untuk masakan yang selalu terasa seperti rumah, dan untuk sabar yang tidak pernah habis.",
+      photo: "",       // contoh: "media/foto1.jpg"
+      audio: ""        // contoh: "media/suara1.m4a"
+    },
+    {
+      title: "Maafkan aku",
+      text: "Maaf kalau aku sering merepotkan, sering lupa menelepon, dan jarang bilang sayang. Padahal Bunda tidak pernah berhenti peduli.",
+      photo: "",
+      audio: ""
+    },
+    {
+      title: "Doaku untuk Bunda",
+      text: "Semoga Bunda selalu sehat, bahagia, dan dikelilingi orang-orang yang menyayangi Bunda. Aku ingin membalas kebaikan Bunda, sedikit demi sedikit.\n\nI love you, Bunda.",
+      photo: "",
+      audio: ""
+    }
+  ]
+};
+
+</script>
+<script>
+window.onerror=function(m){var e=document.getElementById("err");e.style.display="block";e.textContent="Ada kesalahan di isi kartu: "+m};
+var S=DATA,cur=0;
+var $=function(i){return document.getElementById(i)};
+function total(){return S.pages.length+1}
+function mk(tag,cls,txt){var e=document.createElement(tag);if(cls)e.className=cls;if(txt!=null)e.textContent=txt;return e}
+var CT=S.coverTitle||("Untuk "+S.to+" 💗");
+document.title=CT;
+function show(i){
+  cur=Math.max(0,Math.min(i,total()-1));
+  var d=$("dots");d.textContent="";
+  for(var k=0;k<total();k++){var s=mk("i");if(k===cur)s.className="on";d.appendChild(s)}
+  var c=$("card");c.textContent="";
+  var sh=mk("div","sheet");
+  if(cur<S.pages.length){
+    var p=S.pages[cur];
+    sh.appendChild(mk("h2","",p.title));
+    if(p.audio){var ab=mk("div","aud","🔊 Dengarkan suara "+(S.from||"anakmu")+" membacakan ini");var au=mk("audio");au.controls=true;au.preload="none";au.src=p.audio;ab.appendChild(au);sh.appendChild(ab)}
+    sh.appendChild(mk("div","txt",p.text));
+    if(p.photo){var im=mk("img","pic");im.src=p.photo;im.alt="Foto kenangan";sh.appendChild(im)}
+    if(cur===S.pages.length-1&&S.from)sh.appendChild(mk("div","sign","— "+S.from));
+  }else{
+    sh.appendChild(mk("h2","",S.videoTitle));
+    if(S.video){var v=mk("video");v.controls=true;v.setAttribute("playsinline","");v.preload="metadata";v.src=S.video;sh.appendChild(v)}
+    else sh.appendChild(mk("div","empty","Videonya belum ditambahkan."));
+    if(S.from)sh.appendChild(mk("div","sign","Dengan cinta, "+S.from+" 💗"));
+  }
+  c.appendChild(sh);
+  $("prev").textContent=cur===0?"← Sampul":"← Kembali";$("next").disabled=cur===total()-1;
+  window.scrollTo(0,0);
+}
+$("iTo").textContent=CT;$("iSub").textContent=S.coverSub||"Ada sesuatu spesial untukmu";
+$("open").onclick=function(){$("intro").style.display="none";$("viewer").style.display="block";$("nav").style.display="flex";show(0)};
+$("next").onclick=function(){show(cur+1)};
+function back(){if(cur===0){$("viewer").style.display="none";$("nav").style.display="none";$("intro").style.display="flex";window.scrollTo(0,0)}else show(cur-1)}
+$("prev").onclick=back;
+var tx=null;
+document.addEventListener("touchstart",function(e){tx=e.touches[0].clientX},{passive:true});
+document.addEventListener("touchend",function(e){
+  if(tx===null||$("viewer").style.display!=="block")return;
+  var dx=e.changedTouches[0].clientX-tx;tx=null;
+  if(e.target.tagName==="VIDEO"||e.target.tagName==="AUDIO")return;
+  if(dx<-60)show(cur+1);else if(dx>60)back();
+},{passive:true});
+</script>
+</body>
+</html>
