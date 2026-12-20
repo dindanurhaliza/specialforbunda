@@ -2,7 +2,7 @@
 <html lang="id">
 <head>
 <meta charset="utf-8">
-<title>Special for bunda's day 💌</title>
+<title>Untuk Bunda 💌</title>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <style>
 :root{--bg:#fff3f2;--card:#fff;--ink:#3a2a2e;--muted:#7a6469;--accent:#d6456b;--soft:#fde3e9;--line:#f3d6dc;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
@@ -42,12 +42,12 @@ img.pic{background:none}
   <section id="intro">
     <div class="env">💌</div>
     <h1 id="iTo"></h1>
-    <p>a little surprise from your little daughter</p>
-    <button id="open">open here</button>
+    <p id="iSub"></p>
+    <button id="open">Ketuk untuk membuka</button>
   </section>
   <section id="viewer"><div class="dots" id="dots"></div><div id="card"></div></section>
 </div>
-<div class="nav" id="nav"><button class="alt" id="prev">← Back</button><button id="next">Next →</button></div>
+<div class="nav" id="nav"><button class="alt" id="prev">← Kembali</button><button id="next">Lanjut →</button></div>
 <script>
 // ====== EDIT FILE INI SAJA untuk mengganti isi kartu ======
 // Foto, suara, dan video ditaruh di folder "media" lalu tulis nama filenya di sini.
@@ -55,6 +55,8 @@ img.pic{background:none}
 var DATA = {
   to: "Bunda",
   from: "Anakmu",
+  coverTitle: "",       // judul di sampul. Kosong = otomatis "Untuk Bunda 💗". Contoh: "Happy Mother's Day, Ma 💗"
+  coverSub: "",         // tulisan kecil di bawah judul. Kosong = "Ada sesuatu spesial untukmu"
   videoTitle: "Satu lagi untuk Bunda 🎬",
   video: "",            // contoh: "media/video.mp4"
   pages: [
@@ -86,7 +88,8 @@ var S=DATA,cur=0;
 var $=function(i){return document.getElementById(i)};
 function total(){return S.pages.length+1}
 function mk(tag,cls,txt){var e=document.createElement(tag);if(cls)e.className=cls;if(txt!=null)e.textContent=txt;return e}
-document.title="Untuk "+S.to+" 💌";
+var CT=S.coverTitle||("Untuk "+S.to+" 💗");
+document.title=CT;
 function show(i){
   cur=Math.max(0,Math.min(i,total()-1));
   var d=$("dots");d.textContent="";
@@ -107,20 +110,21 @@ function show(i){
     if(S.from)sh.appendChild(mk("div","sign","Dengan cinta, "+S.from+" 💗"));
   }
   c.appendChild(sh);
-  $("prev").disabled=cur===0;$("next").disabled=cur===total()-1;
+  $("prev").textContent=cur===0?"← Sampul":"← Kembali";$("next").disabled=cur===total()-1;
   window.scrollTo(0,0);
 }
-$("iTo").textContent="Untuk "+S.to+" 💗";
+$("iTo").textContent=CT;$("iSub").textContent=S.coverSub||"Ada sesuatu spesial untukmu";
 $("open").onclick=function(){$("intro").style.display="none";$("viewer").style.display="block";$("nav").style.display="flex";show(0)};
 $("next").onclick=function(){show(cur+1)};
-$("prev").onclick=function(){show(cur-1)};
+function back(){if(cur===0){$("viewer").style.display="none";$("nav").style.display="none";$("intro").style.display="flex";window.scrollTo(0,0)}else show(cur-1)}
+$("prev").onclick=back;
 var tx=null;
 document.addEventListener("touchstart",function(e){tx=e.touches[0].clientX},{passive:true});
 document.addEventListener("touchend",function(e){
   if(tx===null||$("viewer").style.display!=="block")return;
   var dx=e.changedTouches[0].clientX-tx;tx=null;
   if(e.target.tagName==="VIDEO"||e.target.tagName==="AUDIO")return;
-  if(dx<-60)show(cur+1);else if(dx>60)show(cur-1);
+  if(dx<-60)show(cur+1);else if(dx>60)back();
 },{passive:true});
 </script>
 </body>
