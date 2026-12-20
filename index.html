@@ -111,7 +111,7 @@ function show(i){
     if(S.from)sh.appendChild(mk("div","sign","Dengan cinta, "+S.from+" 💗"));
   }
   c.appendChild(sh);
-  $("prev").textContent=cur===0?"← Sampul":"← Kembali";$("next").disabled=cur===total()-1;
+  $("prev").textContent=cur===0?"← Cover":"← Back";$("next").disabled=cur===total()-1;
   window.scrollTo(0,0);
 }
 $("iTo").textContent=CT;$("iSub").textContent=S.coverSub||"Ada sesuatu spesial untukmu";
